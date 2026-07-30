@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conversor de Moedas e Unidades</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #1f4e79, #2e75b6);
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    padding: 28px;
+    width: 100%;
+    max-width: 420px;
+  }
+  h1 {
+    font-size: 22px;
+    color: #1f4e79;
+    margin: 0 0 20px;
+    text-align: center;
+  }
+  .tabs {
+    display: flex;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #dce6f1;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    background: #f4f8fc;
+    color: #1f4e79;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .tab.active {
+    background: #1f4e79;
+    color: #fff;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  label {
+    display: block;
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 4px;
+    margin-top: 14px;
+  }
+  select, input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+  }
+  .row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  .row > div { flex: 1; }
+  button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: #1f4e79;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: #163a5c; }
+  .result {
+    margin-top: 18px;
+    padding: 14px;
+    background: #dce6f1;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: #1f4e79;
+    min-height: 20px;
+  }
+  .swap {
+    background: none;
+    border: 1px solid #1f4e79;
+    color: #1f4e79;
+    width: auto;
+    padding: 8px 12px;
+    margin: 0;
+    border-radius: 8px;
+  }
+  .error { color: #b00020; font-size: 13px; margin-top: 8px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Conversor de Moedas e Unidades</h1>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="moedas">Moedas</div>
+    <div class="tab" data-tab="unidades">Unidades</div>
+  </div>
+
+  <!-- MOEDAS -->
+  <div class="panel active" id="panel-moedas">
+    <label for="valor-moeda">Valor</label>
+    <input type="number" id="valor-moeda" value="1" min="0" step="any">
+
+    <div class="row">
+      <div>
+        <label for="de-moeda">De</label>
+        <select id="de-moeda"></select>
+      </div>
+      <button class="swap" id="swap-moeda" title="Inverter">⇄</button>
+      <div>
+        <label for="para-moeda">Para</label>
+        <select id="para-moeda"></select>
+      </div>
+    </div>
+
+    <button id="btn-moeda">Converter</button>
+    <div class="result" id="resultado-moeda"></div>
+    <div class="error" id="erro-moeda"></div>
+  </div>
+
+  <!-- UNIDADES -->
+  <div class="panel" id="panel-unidades">
+    <label for="tipo-unidade">Tipo</label>
+    <select id="tipo-unidade">
+      <option value="comprimento">Comprimento</option>
+      <option value="peso">Peso</option>
+      <option value="temperatura">Temperatura</option>
+    </select>
+
+    <label for="valor-unidade">Valor</label>
+    <input type="number" id="valor-unidade" value="1" step="any">
+
+    <div class="row">
+      <div>
+        <label for="de-unidade">De</label>
+        <select id="de-unidade"></select>
+      </div>
+      <button class="swap" id="swap-unidade" title="Inverter">⇄</button>
+      <div>
+        <label for="para-unidade">Para</label>
+        <select id="para-unidade"></select>
+      </div>
+    </div>
+
+    <button id="btn-unidade">Converter</button>
+    <div class="result" id="resultado-unidade"></div>
+  </div>
+</div>
+
+<script>
+// ---------- TABS ----------
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- MOEDAS ----------
+const moedas = ['BRL','USD','EUR','GBP','JPY','ARS','CAD','AUD','CHF','CNY'];
+const deMoeda = document.getElementById('de-moeda');
+const paraMoeda = document.getElementById('para-moeda');
+
+moedas.forEach(m => {
+  deMoeda.add(new Option(m, m));
+  paraMoeda.add(new Option(m, m));
+});
+deMoeda.value = 'USD';
+paraMoeda.value = 'BRL';
+
+document.getElementById('swap-moeda').addEventListener('click', () => {
+  [deMoeda.value, paraMoeda.value] = [paraMoeda.value, deMoeda.value];
+});
+
+document.getElementById('btn-moeda').addEventListener('click', async () => {
+  const valor = parseFloat(document.getElementById('valor-moeda').value) || 0;
+  const de = deMoeda.value;
+  const para = paraMoeda.value;
+  const resultadoEl = document.getElementById('resultado-moeda');
+  const erroEl = document.getElementById('erro-moeda');
+
+  resultadoEl.textContent = 'Convertendo...';
+  erroEl.textContent = '';
+
+  try {
+    // API gratuita, sem necessidade de chave
+    const resp = await fetch(`https://open.er-api.com/v6/latest/${de}`);
+    const data = await resp.json();
+
+    if (data.result !== 'success') throw new Error('Falha na API');
+
+    const taxa = data.rates[para];
+    const convertido = valor * taxa;
+
+    resultadoEl.textContent = `${valor} ${de} = ${convertido.toFixed(2)} ${para}`;
+  } catch (e) {
+    resultadoEl.textContent = '';
+    erroEl.textContent = 'Não foi possível obter a cotação. Verifique sua conexão.';
+  }
+});
+
+// ---------- UNIDADES ----------
+const unidadesPorTipo = {
+  comprimento: { m: 1, km: 1000, cm: 0.01, mm: 0.001, mi: 1609.34, ft: 0.3048, in: 0.0254 },
+  peso: { kg: 1, g: 0.001, mg: 0.000001, lb: 0.453592, oz: 0.0283495, ton: 1000 },
+};
+
+const tipoUnidade = document.getElementById('tipo-unidade');
+const deUnidade = document.getElementById('de-unidade');
+const paraUnidade = document.getElementById('para-unidade');
+
+function popularUnidades() {
+  const tipo = tipoUnidade.value;
+  deUnidade.innerHTML = '';
+  paraUnidade.innerHTML = '';
+
+  if (tipo === 'temperatura') {
+    ['Celsius', 'Fahrenheit', 'Kelvin'].forEach(u => {
+      deUnidade.add(new Option(u, u));
+      paraUnidade.add(new Option(u, u));
+    });
+    paraUnidade.value = 'Fahrenheit';
+  } else {
+    Object.keys(unidadesPorTipo[tipo]).forEach(u => {
+      deUnidade.add(new Option(u, u));
+      paraUnidade.add(new Option(u, u));
+    });
+    paraUnidade.selectedIndex = 1;
+  }
+}
+tipoUnidade.addEventListener('change', popularUnidades);
+popularUnidades();
+
+document.getElementById('swap-unidade').addEventListener('click', () => {
+  [deUnidade.value, paraUnidade.value] = [paraUnidade.value, deUnidade.value];
+});
+
+function converterTemperatura(valor, de, para) {
+  let celsius;
+  if (de === 'Celsius') celsius = valor;
+  else if (de === 'Fahrenheit') celsius = (valor - 32) * 5/9;
+  else celsius = valor - 273.15; // Kelvin
+
+  if (para === 'Celsius') return celsius;
+  if (para === 'Fahrenheit') return celsius * 9/5 + 32;
+  return celsius + 273.15; // Kelvin
+}
+
+document.getElementById('btn-unidade').addEventListener('click', () => {
+  const tipo = tipoUnidade.value;
+  const valor = parseFloat(document.getElementById('valor-unidade').value) || 0;
+  const de = deUnidade.value;
+  const para = paraUnidade.value;
+  const resultadoEl = document.getElementById('resultado-unidade');
+
+  let convertido;
+  if (tipo === 'temperatura') {
+    convertido = converterTemperatura(valor, de, para);
+  } else {
+    const fatores = unidadesPorTipo[tipo];
+    const emBase = valor * fatores[de];
+    convertido = emBase / fatores[para];
+  }
+
+  resultadoEl.textContent = `${valor} ${de} = ${convertido.toFixed(4)} ${para}`;
+});
+</script>
+
+</body>
+</html>
